@@ -94,4 +94,4 @@ Deploy: multihost git-sync; **`composer install --no-dev`** at repo root (QR on 
 
 ## Limits
 
-Default max upload **100 MiB**; nginx must set `client_max_body_size 100M;` and PHP `upload_max_filesize` accordingly (see `public/.user.ini`).
+Default max upload **200 MiB**; nginx must set `client_max_body_size 200M;` and PHP `upload_max_filesize` accordingly (see `public/.user.ini`).

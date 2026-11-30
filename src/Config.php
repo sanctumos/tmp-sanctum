@@ -61,7 +61,7 @@ final class Config
             (string) ($overrides['dl_url_prefix'] ?? getenv('SANCTUM_TMP_DL_URL_PREFIX') ?: 'uploads'),
             '/'
         );
-        $this->maxBytes = (int) ($overrides['max_bytes'] ?? getenv('SANCTUM_TMP_MAX_BYTES') ?: 104857600);
+        $this->maxBytes = (int) ($overrides['max_bytes'] ?? getenv('SANCTUM_TMP_MAX_BYTES') ?: 209715200);
         $this->ttlSeconds = (int) ($overrides['ttl_seconds'] ?? getenv('SANCTUM_TMP_TTL_SECONDS') ?: 259200);
         $this->maxBatchSize = (int) ($overrides['max_batch_size'] ?? getenv('SANCTUM_TMP_MAX_BATCH_SIZE') ?: 20);
         if ($this->maxBatchSize < 1) {

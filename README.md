@@ -71,7 +71,7 @@ Copy `public/includes/config.example.php` → `config.local.php` on the server (
 | Variable | Default |
 |----------|---------|
 | `SANCTUM_TMP_TTL_SECONDS` | `259200` (3 days) |
-| `SANCTUM_TMP_MAX_BYTES` | `104857600` (100 MiB) |
+| `SANCTUM_TMP_MAX_BYTES` | `209715200` (200 MiB) |
 | `SANCTUM_TMP_BASE_URL` | `https://tmp.sanctumos.org` |
 
 ## Tests

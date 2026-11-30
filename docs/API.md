@@ -256,7 +256,7 @@ HTML metadata, download link, and **QR code** (same API JSON as the upload-succe
 
 | Setting | Default |
 |---------|---------|
-| Max file size | 100 MiB |
+| Max file size | 200 MiB |
 | TTL | 72 hours (259200 s) |
 | Max batch size | 20 files |
 | QR soft candidate (UI/app) | 3500 bytes text-like |
