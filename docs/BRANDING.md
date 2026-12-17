@@ -43,7 +43,7 @@ After Android changes: rebuild the APK (`android/tools/assemble-debug-on-termux.
 2. Replace `public/branding/logo.svg` (or PNG; then set `"logo_src": "/branding/logo.png"` and drop the file next to it).  
    - You can also set `"logo_src": "/assets/your-logo.svg"` if you prefer the assets path.
 3. Edit `public/branding/brand.css` — change `:root` colors / gradients / fonts.  
-   - Default SanctumOS tokens: `--retro-primary` `#3C6E8F`, `--logo-accent` `#e16e0a`, light `--bg` `#F9F9F9`.
+   - Default SanctumOS tokens (C1+C5): `--steel` `#2B5876`, `--orange` `#E16E0A`, `--canvas` `#F2F5F7`, `--code-bg` `#0F1B24`. Legacy names (`--retro-primary`, `--logo-accent`, `--bg`, …) remain as aliases.
 4. Mirror hex values into `branding/tokens.json` so Android stays in sync.
 5. Deploy `public/` to the vhost (brand pack is under `public/branding/`, so normal sync picks it up).
 

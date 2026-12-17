@@ -58,9 +58,15 @@ function sanctum_tmp_brand_css(): string
         }
     }
     // Minimal SanctumOS-tinted fallback if brand.css is missing after a bad deploy.
-    return ':root{--bg:#F9F9F9;--text:#333;--logo-primary:#1c80aa;--muted:#5a6a75;--card:#fff;--border:#ccc}'
-        . 'body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}'
-        . '.wrap{max-width:760px;margin:0 auto;padding:2rem 1.25rem}.card{border:1px solid var(--border);padding:1.5rem}';
+    return ':root{--canvas:#F2F5F7;--panel:#FFFFFF;--steel:#2B5876;--steel-deep:#1E3F55;--orange:#E16E0A;'
+        . '--ink:#1A2730;--on-steel:#FFFFFF;--shadow-tint:#C3D0DA;--code-bg:#0F1B24;--code-ink:#E8EEF2}'
+        . 'body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--canvas);color:var(--ink)}'
+        . '.site-bar{background:var(--steel-deep);color:var(--on-steel);border-bottom:3px solid var(--orange)}'
+        . '.site-bar a{color:var(--on-steel)}.brand{max-width:800px;margin:0 auto;padding:.6rem 1.25rem}'
+        . '.logo-img{width:38px;height:38px}.wrap{max-width:800px;margin:0 auto;padding:1.5rem 1.25rem}'
+        . '.card{background:var(--panel);border:1.5px solid var(--steel);box-shadow:3px 3px 0 var(--shadow-tint)}'
+        . '.panel-bar{background:var(--steel);color:var(--on-steel);padding:.5rem 1rem}.card-body{padding:1.5rem}'
+        . 'pre{background:var(--code-bg);color:var(--code-ink);padding:1rem;overflow:auto}[hidden]{display:none!important}';
 }
 
 /** Resolve a site-relative logo path under public/. */
@@ -119,7 +125,11 @@ function sanctum_tmp_copy_script(): string
 JS;
 }
 
-function sanctum_tmp_page_shell_start(string $title, string $subtitle = ''): void
+/**
+ * Open the shared HTML shell: full-bleed masthead, centered column, framed card with a steel panel bar.
+ * $barMeta is optional right-aligned bar text (falls back to the subtitle).
+ */
+function sanctum_tmp_page_shell_start(string $title, string $subtitle = '', string $barMeta = ''): void
 {
     $brand = sanctum_tmp_site_brand();
     $product = (string) $brand['web_name'];
@@ -135,30 +145,37 @@ function sanctum_tmp_page_shell_start(string $title, string $subtitle = ''): voi
     echo '<link rel="icon" href="' . htmlspecialchars($logoSrc) . '" type="image/svg+xml">';
     echo '<link rel="preconnect" href="https://fonts.googleapis.com">';
     echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
-    echo '<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">';
-    echo '<style>' . sanctum_tmp_brand_css() . '</style></head><body><div class="wrap">';
+    echo '<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700'
+        . '&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">';
+    echo '<style>' . sanctum_tmp_brand_css() . '</style></head><body>';
     echo '<div class="site-bar"><header class="brand">';
     echo '<a class="brand-home" href="/">';
     if (is_file($logoFs)) {
-        echo '<img class="logo-img" src="' . htmlspecialchars($logoSrc) . '" width="44" height="44" alt="'
+        echo '<img class="logo-img" src="' . htmlspecialchars($logoSrc) . '" width="38" height="38" alt="'
             . htmlspecialchars($org) . '">';
     } else {
         echo '<div class="logo" aria-hidden="true">' . htmlspecialchars($logoText) . '</div>';
     }
     echo '<div class="brand-text"><h1>' . htmlspecialchars($product) . '</h1>';
     echo '<p>' . htmlspecialchars($sub) . '</p>';
-    echo '</div></a></header></div><main class="card">';
+    echo '</div></a></header></div>';
+    $meta = $barMeta !== '' ? $barMeta : $sub;
+    echo '<div class="wrap"><main class="card">';
+    echo '<div class="panel-bar"><span class="panel-bar__title">' . htmlspecialchars($title) . '</span>';
+    echo '<span class="panel-bar__meta">' . htmlspecialchars($meta) . '</span></div>';
+    echo '<div class="card-body">';
 }
 
 function sanctum_tmp_page_shell_end(bool $withCopy = false): void
 {
     $brand = sanctum_tmp_site_brand();
-    echo '</main><footer>Part of <a href="' . htmlspecialchars((string) $brand['footer_org_url']) . '">'
-        . htmlspecialchars((string) $brand['footer_org_name']) . '</a> · ';
-    echo '<a href="/docs/api/">API</a> · <a href="/AGENTS.md">Agents</a>'
-        . ' · <a href="/docs/sdk/">SDK</a>'
-        . ' · <a href="/docs/android/">Android</a>'
-        . ' · <a href="/app/">Get the app</a></footer></div>';
+    echo '</div></main></div><footer><div class="footer-inner"><span>Part of <a class="footer-org" href="'
+        . htmlspecialchars((string) $brand['footer_org_url']) . '">'
+        . htmlspecialchars((string) $brand['footer_org_name']) . '</a></span>';
+    echo '<a href="/docs/api/">API</a><a href="/AGENTS.md">Agents</a>'
+        . '<a href="/docs/sdk/">SDK</a>'
+        . '<a href="/docs/android/">Android</a>'
+        . '<a href="/app/">Get the app</a></div></footer>';
     if ($withCopy) {
         echo sanctum_tmp_copy_script();
     }
@@ -212,7 +229,11 @@ function render_home(): void
     $maxMb = (int) round($config->maxBytes / 1048576);
     $ttlHours = max(1, (int) round($config->ttlSeconds / 3600));
     $maxBatch = $config->maxBatchSize;
-    sanctum_tmp_page_shell_start('Upload', 'tmp.sanctumos.org');
+    sanctum_tmp_page_shell_start(
+        'Upload',
+        'tmp.sanctumos.org',
+        'Files · QR / paste · TTL ~' . $ttlHours . 'h'
+    );
     echo '<h2>Share bytes or a QR</h2>';
     echo '<p class="lead">Drop a file for a short-lived download URL. Tiny text-like files get offered the QR tab instead. ';
     echo 'Paste / QR studio stays one click away. Agents keep using the upload API.</p>';
@@ -479,7 +500,7 @@ function render_markdown_doc(string $relative, string $heading, string $subtitle
     $markdown = (string) file_get_contents($path);
     sanctum_tmp_page_shell_start($heading, $subtitle);
     echo '<h2 class="doc-title">' . htmlspecialchars($heading) . '</h2>';
-    echo sanctum_tmp_markdown_to_html($markdown);
+    echo '<div class="doc-body">' . sanctum_tmp_markdown_to_html($markdown) . '</div>';
     echo '<div class="doc-links"><a href="/docs/api/">API</a><a href="/docs/sdk/">SDK</a><a href="/docs/android/">Android</a>'
         . '<a href="/docs/branding/">Branding</a><a href="/app/">Get the app</a><a href="/">Upload</a></div>';
     sanctum_tmp_page_shell_end();
